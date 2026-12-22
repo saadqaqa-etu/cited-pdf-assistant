@@ -98,7 +98,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <span class="step" id="s-parse"><b>1</b> Parse PDF</span><span class="arrow">→</span>
     <span class="step" id="s-chunk"><b>2</b> Chunk by page</span><span class="arrow">→</span>
     <span class="step" id="s-retrieve"><b>3</b> Retrieve top passages</span><span class="arrow">→</span>
-    <span class="step" id="s-generate"><b>4</b> Generate with Claude</span><span class="arrow">→</span>
+    <span class="step" id="s-generate"><b>4</b> Generate with an LLM (optional)</span><span class="arrow">→</span>
     <span class="step" id="s-cite"><b>5</b> Cite pages</span>
   </div>
 
@@ -327,10 +327,11 @@ async function ask(q){
       }
     } finally { $("askBtn").disabled = false; $("stopBtn").hidden = true; }
   } else {
-    renderAnswer(extractive(hits, qt));
-    setSteps(hits.length ? ["parse","chunk","retrieve","cite"] : ["parse","chunk","retrieve"]);
-    $("meta").innerHTML = hits.length
-      ? `<span class="mode ex">Quoted from the document</span><span>AI answers need a signed-in Claude viewer, so this shows the best-matching sentences instead.</span>`
+    const ans = extractive(hits, qt), found = ans.includes("[p.");
+    renderAnswer(ans);
+    setSteps(found ? ["parse","chunk","retrieve","cite"] : ["parse","chunk","retrieve"]);
+    $("meta").innerHTML = found
+      ? `<span class="mode ex">Quoted from the document</span><span>This public demo runs without an AI model, so it quotes the best-matching sentences directly.</span>`
       : `<span class="mode ex">No match</span>`;
   }
 }
